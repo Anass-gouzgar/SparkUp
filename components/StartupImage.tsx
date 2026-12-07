@@ -31,8 +31,9 @@ const StartupImage = ({
     );
   }
 
-  // eslint-disable-next-line @next/next/no-img-element
   return (
+    // Plain <img> so onError can swap in the placeholder for any external URL
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={alt}

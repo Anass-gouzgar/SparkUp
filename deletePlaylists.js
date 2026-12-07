@@ -1,11 +1,25 @@
-const sanityClient = require("@sanity/client").default;
+// One-off maintenance script: deletes every playlist document.
+// Run with: node --env-file=.env.local deletePlaylists.js
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { createClient } = require("@sanity/client");
 
-const client = sanityClient({
-  projectId: "42mb8euy", // Replace with your project ID
-  dataset: "production", // Replace with your dataset (e.g., 'production')
+const { NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET, SANITY_WRITE_TOKEN } =
+  process.env;
+
+if (!NEXT_PUBLIC_SANITY_PROJECT_ID || !NEXT_PUBLIC_SANITY_DATASET || !SANITY_WRITE_TOKEN) {
+  console.error(
+    "Missing NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET or SANITY_WRITE_TOKEN. " +
+      "Run with: node --env-file=.env.local deletePlaylists.js"
+  );
+  process.exit(1);
+}
+
+const client = createClient({
+  projectId: NEXT_PUBLIC_SANITY_PROJECT_ID,
+  dataset: NEXT_PUBLIC_SANITY_DATASET,
+  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2024-11-05",
   useCdn: false,
-  token:
-    "skVKxO2DATUVDXAN9FO3UqISBXy9PEEsgj2sCfuJ1Paiw4g8jlP42c7dnW8J1XmE20tWNUoHLHGUkVNuLgN8XghnKtIR5fIURYmiuPwzwozv6Iirq7N0HMlsRjcakfGve3WctnjOKS0nJRsezGOQUukMaUr1pYar5btaY7uGNHeDrqxbMPw6", // Replace with a token that has delete permissions
+  token: SANITY_WRITE_TOKEN, // needs delete permissions
 });
 
 async function deleteAllPlaylists() {

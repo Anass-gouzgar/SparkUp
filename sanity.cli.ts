@@ -7,4 +7,15 @@ import { defineCliConfig } from 'sanity/cli'
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET
 
-export default defineCliConfig({ api: { projectId, dataset } })
+export default defineCliConfig({
+  api: { projectId, dataset },
+  typegen: {
+    // Where defineQuery() GROQ queries live
+    path: ['./{app,components,lib,sanity}/**/*.{ts,tsx,js,jsx}', './auth.ts'],
+    schema: './sanity/extract.json',
+    generates: './sanity/types.ts',
+    // Query result types are generated (e.g. STARTUPS_QUERY_RESULT) but client.fetch()
+    // stays untyped until the pages handle the nullable results.
+    overloadClientMethods: false,
+  },
+})

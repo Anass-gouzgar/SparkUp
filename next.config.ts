@@ -1,9 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  typescript:{
-    ignoreBuildErrors: true,
-  },
   images: {
     dangerouslyAllowSVG: true,
     remotePatterns:[
@@ -14,8 +11,7 @@ const nextConfig: NextConfig = {
     ]
   },
   devIndicators: {
-    buildActivityPosition: "bottom-left",
-
+    position: "bottom-left",
   },
 };
 

@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link";
 import { motion } from "framer-motion";
 
 export default function NotFound() {
@@ -31,7 +30,7 @@ export default function NotFound() {
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0.8 }}
         >
-          We can't find that page.
+          We can&apos;t find that page.
         </motion.p>
 
         <motion.a

@@ -82,6 +82,44 @@ export type Author = {
   bio?: string;
 };
 
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType?: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
+};
+
 export type SanityImagePaletteSwatch = {
   _type: "sanity.imagePaletteSwatch";
   background?: string;
@@ -203,6 +241,8 @@ export type AllSanitySchemaTypes =
   | Startup
   | Markdown
   | Author
+  | SanityReleaseMetadata
+  | SystemRelease
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -213,3 +253,173 @@ export type AllSanitySchemaTypes =
   | SanityAssetSourceData
   | SanityImageAsset
   | Geopoint;
+
+// Source: sanity/lib/queries.ts
+// Variable: STARTUPS_QUERY
+// Query: *[_type == "startup" &&   defined(slug.current) && !defined($search) || title match $search || category match $search || author ->name match $search]  | order(_createdAt desc)  {  author -> {_id, image,name , bio, username},    _id,    slug,    _createdAt     , views,    description,    category,    title,    image}
+export type STARTUPS_QUERY_RESULT = Array<
+  | {
+      author: null;
+      _id: string;
+      slug: null;
+      _createdAt: string;
+      views: null;
+      description: null;
+      category: null;
+      title: null;
+      image: null;
+    }
+  | {
+      author: null;
+      _id: string;
+      slug: Slug | null;
+      _createdAt: string;
+      views: null;
+      description: null;
+      category: null;
+      title: string | null;
+      image: null;
+    }
+  | {
+      author: null;
+      _id: string;
+      slug: null;
+      _createdAt: string;
+      views: null;
+      description: null;
+      category: null;
+      title: null;
+      image: string | null;
+    }
+  | {
+      author: null;
+      _id: string;
+      slug: null;
+      _createdAt: string;
+      views: null;
+      description: string | null;
+      category: null;
+      title: string | null;
+      image: null;
+    }
+  | {
+      author: {
+        _id: string;
+        image: string | null;
+        name: string | null;
+        bio: string | null;
+        username: string | null;
+      } | null;
+      _id: string;
+      slug: Slug | null;
+      _createdAt: string;
+      views: number | null;
+      description: string | null;
+      category: string | null;
+      title: string | null;
+      image: string | null;
+    }
+>;
+
+// Source: sanity/lib/queries.ts
+// Variable: STARTUP_BY_ID_QUERY
+// Query: *[_type == "startup" && _id == $id ][0] {  author -> {_id, image,name, username , bio, username},    _id,    slug,    title,    _createdAt     , views,    description,    category,    image, pitch}
+export type STARTUP_BY_ID_QUERY_RESULT = {
+  author: {
+    _id: string;
+    image: string | null;
+    name: string | null;
+    username: string | null;
+    bio: string | null;
+  } | null;
+  _id: string;
+  slug: Slug | null;
+  title: string | null;
+  _createdAt: string;
+  views: number | null;
+  description: string | null;
+  category: string | null;
+  image: string | null;
+  pitch: Markdown | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: STARTUP_VIEWS_QUERY
+// Query: *[_type == "startup" && _id == $id][0]{        _id, views    }
+export type STARTUP_VIEWS_QUERY_RESULT = {
+  _id: string;
+  views: number | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: AUTHOR_BY_GITHUB_ID_QUERY
+// Query: *[_type == "author" && id == $id][0]{    _id,    id,    name,    username,    email,    image,    bio}
+export type AUTHOR_BY_GITHUB_ID_QUERY_RESULT = {
+  _id: string;
+  id: number | null;
+  name: string | null;
+  username: string | null;
+  email: string | null;
+  image: string | null;
+  bio: string | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: AUTHOR_BY_ID_QUERY
+// Query: *[_type == "author" && _id == $id][0]{    _id,    id,    name,    username,    email,    image,    bio}
+export type AUTHOR_BY_ID_QUERY_RESULT = {
+  _id: string;
+  id: number | null;
+  name: string | null;
+  username: string | null;
+  email: string | null;
+  image: string | null;
+  bio: string | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: STARTUPS_BY_AUTHOR_QUERY
+// Query: *[_type == "startup" && author._ref == $id] | order(_createdAt desc) {  _id,   title,   slug,  _createdAt,  author -> {    _id, name, image, bio  },   views,  description,  category,  image,}
+export type STARTUPS_BY_AUTHOR_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  _createdAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    image: string | null;
+    bio: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  category: string | null;
+  image: string | null;
+}>;
+
+// Source: sanity/lib/queries.ts
+// Variable: PLAYLIST_BY_SLUG_QUERY
+// Query: *[_type == "playlist" && slug.current == $slug][0]{  _id,  title,  slug,  select[]->{    _id,    _createdAt,    title,    slug,    author->{      _id,      name,      slug,      image,      bio    },    views,    description,    category,    image,    pitch  }}
+export type PLAYLIST_BY_SLUG_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  select: Array<{
+    _id: string;
+    _createdAt: string;
+    title: string | null;
+    slug: Slug | null;
+    author: {
+      _id: string;
+      name: string | null;
+      slug: null;
+      image: string | null;
+      bio: string | null;
+    } | null;
+    views: number | null;
+    description: string | null;
+    category: string | null;
+    image: string | null;
+    pitch: Markdown | null;
+  }> | null;
+} | null;
